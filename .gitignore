@@ -1,0 +1,25 @@
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+profiles.yml
+
+# Données (restent sur le Drive)
+*.csv
+!dbt/seeds/*.csv
+
+# Secrets
+.env
+*.pem
+*.p8
+
+# Talend
+talend/**/temp/
+talend/**/.Java/
+
+# Divers
+.DS_Store
+Thumbs.db
+__pycache__/
+.venv/
