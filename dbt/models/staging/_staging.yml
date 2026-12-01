@@ -1,0 +1,127 @@
+version: 2
+models:
+- name: stg_type_emprunteur_deduplicated
+  description: Référentiel type d'emprunteur nettoyé (espaces, majuscules sur le code). rn > 1 = doublon.
+- name: stg_type_emprunteur
+  description: 'Référentiel type d''emprunteur propre : une ligne par code, code et libellé renseignés.'
+  columns:
+  - name: cd_type_emprunteur
+    description: Code (en majuscules, sans espaces).
+    data_tests: &id001 [unique, not_null]
+- name: stg_type_emprunteur_rejected
+  description: Lignes rejetées du référentiel type d'emprunteur, avec le motif (rejected_reason). Table incrémentale.
+- name: stg_statut_emprunteur_deduplicated
+  description: Référentiel statut d'emprunteur nettoyé (espaces, majuscules sur le code). rn > 1 = doublon.
+- name: stg_statut_emprunteur
+  description: 'Référentiel statut d''emprunteur propre : une ligne par code, code et libellé renseignés.'
+  columns:
+  - name: cd_statut_emprunteur
+    description: Code (en majuscules, sans espaces).
+    data_tests: *id001
+- name: stg_statut_emprunteur_rejected
+  description: Lignes rejetées du référentiel statut d'emprunteur, avec le motif (rejected_reason). Table incrémentale.
+- name: stg_type_pret_deduplicated
+  description: Référentiel type de prêt nettoyé (espaces, majuscules sur le code). rn > 1 = doublon.
+- name: stg_type_pret
+  description: 'Référentiel type de prêt propre : une ligne par code, code et libellé renseignés.'
+  columns:
+  - name: cd_type_pret
+    description: Code (en majuscules, sans espaces).
+    data_tests: *id001
+- name: stg_type_pret_rejected
+  description: Lignes rejetées du référentiel type de prêt, avec le motif (rejected_reason). Table incrémentale.
+- name: stg_statut_pret_deduplicated
+  description: Référentiel statut de prêt nettoyé (espaces, majuscules sur le code). rn > 1 = doublon.
+- name: stg_statut_pret
+  description: 'Référentiel statut de prêt propre : une ligne par code, code et libellé renseignés.'
+  columns:
+  - name: cd_statut_pret
+    description: Code (en majuscules, sans espaces).
+    data_tests: *id001
+- name: stg_statut_pret_rejected
+  description: Lignes rejetées du référentiel statut de prêt, avec le motif (rejected_reason). Table incrémentale.
+- name: stg_periodicite_remboursement_deduplicated
+  description: Référentiel périodicité de remboursement nettoyé (espaces, majuscules sur le code). rn > 1 = doublon.
+- name: stg_periodicite_remboursement
+  description: 'Référentiel périodicité de remboursement propre : une ligne par code, code et libellé renseignés.'
+  columns:
+  - name: cd_periodicite_remboursement
+    description: Code (en majuscules, sans espaces).
+    data_tests: *id001
+- name: stg_periodicite_remboursement_rejected
+  description: Lignes rejetées du référentiel périodicité de remboursement, avec le motif (rejected_reason). Table
+    incrémentale.
+- name: stg_mode_remboursement_deduplicated
+  description: Référentiel mode de remboursement nettoyé (espaces, majuscules sur le code). rn > 1 = doublon.
+- name: stg_mode_remboursement
+  description: 'Référentiel mode de remboursement propre : une ligne par code, code et libellé renseignés.'
+  columns:
+  - name: cd_mode_remboursement
+    description: Code (en majuscules, sans espaces).
+    data_tests: *id001
+- name: stg_mode_remboursement_rejected
+  description: Lignes rejetées du référentiel mode de remboursement, avec le motif (rejected_reason). Table incrémentale.
+- name: stg_emprunteur_deduplicated
+  description: 'Emprunteurs nettoyés : civilité uniformisée via le seed civilite_mapping, nom/prénom en Initcap,
+    email en minuscules, code postal sur 5 chiffres, date de naissance convertie. rn > 1 = doublon.'
+- name: stg_emprunteur
+  description: 'Emprunteurs propres : une ligne par emprunteur. Email et code postal vides remplacés par ''INCONNU''.'
+  data_tests:
+  - dbt_utils.expression_is_true:
+      name: warn_email_emprunteur_format_invalide
+      arguments:
+        expression: lb_email_emprunteur = 'INCONNU' or regexp_like(lb_email_emprunteur, '[^@ ]+@[^@ ]+[.][^@ ]+')
+      config:
+        severity: warn
+  columns:
+  - name: id_emprunteur
+    description: Identifiant métier de l'emprunteur.
+    data_tests: *id001
+  - name: lb_civilite_emprunteur
+    description: 'Civilité uniformisée : M., Mme ou INCONNU.'
+  - name: dt_naissance_emprunteur
+    description: Date de naissance (type DATE).
+  - name: lb_email_emprunteur
+    description: Email en minuscules, ou INCONNU si absent.
+- name: stg_emprunteur_rejected
+  description: Emprunteurs rejetés (identifiant, nom, type ou statut manquant, date de naissance illisible, doublon),
+    avec le motif.
+- name: stg_pret_deduplicated
+  description: 'Prêts nettoyés : date convertie (5 formats acceptés), montant converti quel que soit le séparateur
+    décimal, codes en majuscules. rn > 1 = doublon.'
+- name: stg_pret
+  description: 'Prêts propres : une ligne par prêt, date lisible, montant > 0, emprunteur et codes renseignés.'
+  columns:
+  - name: id_pret
+    description: Identifiant du prêt.
+    data_tests: *id001
+  - name: dt_pret
+    description: Date d'octroi du prêt (type DATE).
+  - name: mt_pret
+    description: Montant emprunté (NUMBER 18,2).
+  - name: tx_interet_pret
+    description: Taux d'intérêt du prêt.
+- name: stg_pret_rejected
+  description: Prêts rejetés (date ou montant illisible, montant <= 0, code manquant, doublon), avec le motif.
+- name: stg_remboursement_deduplicated
+  description: 'Remboursements nettoyés : date et montants convertis, code mode en majuscules. rn > 1 = doublon.'
+- name: stg_remboursement
+  description: 'Remboursements propres : une ligne par remboursement, date lisible, montant > 0.'
+  columns:
+  - name: id_remboursement
+    description: Identifiant du remboursement.
+    data_tests: *id001
+  - name: mt_rembourse
+    description: Montant total remboursé = capital + intérêts.
+  - name: mt_capital_paye
+    description: Part de capital remboursée.
+  - name: mt_interet_paye
+    description: Part d'intérêts payée.
+- name: stg_remboursement_rejected
+  description: Remboursements rejetés (date ou montant illisible, mode ou prêt manquant, doublon), avec le motif.
+- name: stg_code_postal
+  description: Une ligne par code postal avec département, région et pays (à partir du seed file_zone_geographique).
+  columns:
+  - name: cd_postal
+    description: Code postal sur 5 chiffres.
+    data_tests: *id001

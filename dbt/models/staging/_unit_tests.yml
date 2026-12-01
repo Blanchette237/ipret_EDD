@@ -1,0 +1,109 @@
+unit_tests:
+- name: ut_stg_pret_dates_et_montants
+  description: Les 5 formats de date deviennent une DATE ; les montants sont lus quel que soit le séparateur (virgule
+    ou point, avec ou sans milliers) ; une valeur illisible donne NULL.
+  model: stg_pret_deduplicated
+  given:
+  - input: source('bronze', 'pret')
+    rows:
+    - id_pret: P1
+      dt_pret: 01/01/2017
+      mt_pret: 444 000,00
+    - id_pret: P2
+      dt_pret: 15-02-2017
+      mt_pret: '1500.50'
+    - id_pret: P3
+      dt_pret: 01.03.2018
+      mt_pret: 1.234,56
+    - id_pret: P4
+      dt_pret: 01/04/18
+      mt_pret: 1,234.56
+    - id_pret: P5
+      dt_pret: '2016-02-15'
+      mt_pret: '2000'
+    - id_pret: P6
+      dt_pret: pas une date
+      mt_pret: abc
+  expect:
+    rows:
+    - id_pret: P1
+      dt_pret: '2017-01-01'
+      mt_pret: 444000.0
+    - id_pret: P2
+      dt_pret: '2017-02-15'
+      mt_pret: 1500.5
+    - id_pret: P3
+      dt_pret: '2018-03-01'
+      mt_pret: 1234.56
+    - id_pret: P4
+      dt_pret: '2018-04-01'
+      mt_pret: 1234.56
+    - id_pret: P5
+      dt_pret: '2016-02-15'
+      mt_pret: 2000.0
+    - id_pret: P6
+      dt_pret: null
+      mt_pret: null
+- name: ut_stg_emprunteur_civilite_email_code_postal
+  description: Les civilités sont uniformisées (Mr -> M., valeurs vides -> INCONNU), l'email est nettoyé et le code
+    postal complété sur 5 chiffres.
+  model: stg_emprunteur_deduplicated
+  given:
+  - input: source('bronze', 'emprunteur')
+    rows:
+    - id_emprunteur: E1
+      lb_civilite_emprunteur: Mr
+      lb_email_emprunteur: '  Jean.Dupont@Mail.FR '
+      cd_postal_emprunteur: '1000'
+    - id_emprunteur: E2
+      lb_civilite_emprunteur: Mme
+      lb_email_emprunteur: a@b.fr
+      cd_postal_emprunteur: '75001'
+    - id_emprunteur: E3
+      lb_civilite_emprunteur: '-'
+      lb_email_emprunteur: c@d.fr
+      cd_postal_emprunteur: '75001'
+    - id_emprunteur: E4
+      lb_civilite_emprunteur: N/A
+      lb_email_emprunteur: c@d.fr
+      cd_postal_emprunteur: '75001'
+    - id_emprunteur: E5
+      lb_civilite_emprunteur: 'NULL'
+      lb_email_emprunteur: c@d.fr
+      cd_postal_emprunteur: '75001'
+    - id_emprunteur: E6
+      lb_civilite_emprunteur: ''
+      lb_email_emprunteur: c@d.fr
+      cd_postal_emprunteur: '75001'
+  - input: ref('civilite_mapping')
+    rows:
+    - civilite_source: MR
+      civilite: M.
+    - civilite_source: MME
+      civilite: Mme
+  expect:
+    rows:
+    - id_emprunteur: E1
+      lb_civilite_emprunteur: M.
+      lb_email_emprunteur: jean.dupont@mail.fr
+      cd_postal_emprunteur: '01000'
+    - id_emprunteur: E2
+      lb_civilite_emprunteur: Mme
+      lb_email_emprunteur: a@b.fr
+      cd_postal_emprunteur: '75001'
+    - id_emprunteur: E3
+      lb_civilite_emprunteur: INCONNU
+      lb_email_emprunteur: c@d.fr
+      cd_postal_emprunteur: '75001'
+    - id_emprunteur: E4
+      lb_civilite_emprunteur: INCONNU
+      lb_email_emprunteur: c@d.fr
+      cd_postal_emprunteur: '75001'
+    - id_emprunteur: E5
+      lb_civilite_emprunteur: INCONNU
+      lb_email_emprunteur: c@d.fr
+      cd_postal_emprunteur: '75001'
+    - id_emprunteur: E6
+      lb_civilite_emprunteur: INCONNU
+      lb_email_emprunteur: c@d.fr
+      cd_postal_emprunteur: '75001'

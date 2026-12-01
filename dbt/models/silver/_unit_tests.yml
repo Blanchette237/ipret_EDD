@@ -1,0 +1,65 @@
+unit_tests:
+- name: ut_fact_pret_indicateurs_remboursement
+  description: Un prêt remboursé en partie a le bon restant dû ; un prêt sans aucun remboursement est à l'état initial.
+  model: fact_pret
+  given:
+  - input: ref('stg_pret')
+    rows:
+    - id_pret: P1
+      dt_pret: '2020-01-10'
+      mt_pret: 1000
+      id_emprunteur: E1
+      cd_type_pret: T1
+      cd_statut_pret: S1
+      cd_periodicite_remboursement: M
+    - id_pret: P2
+      dt_pret: '2020-02-01'
+      mt_pret: 500
+      id_emprunteur: E1
+      cd_type_pret: T1
+      cd_statut_pret: S1
+      cd_periodicite_remboursement: M
+  - input: ref('stg_remboursement')
+    rows:
+    - id_remboursement: R1
+      id_pret: P1
+      mt_capital_paye: 300
+    - id_remboursement: R2
+      id_pret: P1
+      mt_capital_paye: 200
+  - input: ref('dim_emprunteur')
+    rows:
+    - id_dim_emprunteur: 1
+      id_emprunteur: E1
+      dbt_valid_from: '2025-01-01 00:00:00'
+      dbt_valid_to: null
+  - input: ref('dim_type_pret')
+    rows:
+    - id_dim_type_pret: 1
+      cd_type_pret: T1
+  - input: ref('dim_statut_pret')
+    rows:
+    - id_dim_statut_pret: 1
+      cd_statut_pret: S1
+  - input: ref('dim_periodicite_remboursement')
+    rows:
+    - id_dim_periodicite_remboursement: 1
+      cd_periodicite_remboursement: M
+  - input: ref('dim_date')
+    rows:
+    - id_dim_date: 20200110
+      dt_date: '2020-01-10'
+    - id_dim_date: 20200201
+      dt_date: '2020-02-01'
+  expect:
+    rows:
+    - id_pret: P1
+      nb_remboursements: 2
+      mt_capital_rembourse: 500
+      mt_restant_a_rembourser: 500
+      est_etat_initial: 0
+    - id_pret: P2
+      nb_remboursements: 0
+      mt_capital_rembourse: 0
+      mt_restant_a_rembourser: 500
+      est_etat_initial: 1

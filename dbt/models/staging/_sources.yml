@@ -1,0 +1,26 @@
+version: 2
+sources:
+- name: bronze
+  description: 'Zone Bronze : tables brutes chargées par les jobs Talend depuis Google Drive. Toutes les colonnes
+    sont en texte (VARCHAR).'
+  database: ipret
+  schema: bronze
+  tables:
+  - name: type_emprunteur
+    description: Référentiel des types d'emprunteur (Étudiant, Salarié, Retraité...).
+  - name: statut_emprunteur
+    description: Référentiel des statuts d'emprunteur (Actif, Suspendu, En contentieux, Radié).
+  - name: emprunteur
+    description: 'Emprunteurs : identité, contact, code postal, type et statut.'
+  - name: type_pret
+    description: Référentiel des types de prêt (étudiant, immobilier, automobile).
+  - name: statut_pret
+    description: Référentiel des statuts de prêt (En cours, Soldé, Impayé).
+  - name: periodicite_remboursement
+    description: Référentiel des périodicités (Mensuelle, Trimestrielle, Semestrielle, Annuelle).
+  - name: pret
+    description: 'Prêts accordés : date, montant, durée, taux, emprunteur et codes de référence.'
+  - name: mode_remboursement
+    description: Référentiel des modes de remboursement (Espèces, Chèque, Virement, Prélèvement).
+  - name: remboursement
+    description: 'Remboursements : date, montant remboursé (capital + intérêts), mode et prêt concerné.'

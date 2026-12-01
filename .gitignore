@@ -13,6 +13,7 @@ profiles.yml
 .env
 *.pem
 *.p8
+*.json
 
 # Talend
 talend/**/temp/

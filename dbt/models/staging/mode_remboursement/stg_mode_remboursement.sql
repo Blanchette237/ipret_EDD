@@ -1,0 +1,6 @@
+-- mode_remboursement propre : une ligne par code, code et libellé renseignés
+select cd_mode_remboursement, lb_mode_remboursement
+from {{ ref('stg_mode_remboursement_deduplicated') }}
+where rn = 1
+  and cd_mode_remboursement is not null
+  and lb_mode_remboursement is not null

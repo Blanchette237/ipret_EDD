@@ -1,0 +1,122 @@
+version: 2
+models:
+- name: gold_dim_emprunteur
+  description: 'Couche de consommation BI (Power BI) : dim_emprunteur.'
+  columns:
+  - name: id_dim_emprunteur
+    description: Clé technique.
+    data_tests: &id001 [unique, not_null]
+- name: gold_dim_type_pret
+  description: 'Couche de consommation BI (Power BI) : dim_type_pret.'
+  columns:
+  - name: id_dim_type_pret
+    description: Clé technique.
+    data_tests: *id001
+- name: gold_dim_statut_pret
+  description: 'Couche de consommation BI (Power BI) : dim_statut_pret.'
+  columns:
+  - name: id_dim_statut_pret
+    description: Clé technique.
+    data_tests: *id001
+- name: gold_dim_periodicite_remboursement
+  description: 'Couche de consommation BI (Power BI) : dim_periodicite_remboursement.'
+  columns:
+  - name: id_dim_periodicite_remboursement
+    description: Clé technique.
+    data_tests: *id001
+- name: gold_dim_mode_remboursement
+  description: 'Couche de consommation BI (Power BI) : dim_mode_remboursement.'
+  columns:
+  - name: id_dim_mode_remboursement
+    description: Clé technique.
+    data_tests: *id001
+- name: gold_dim_date
+  description: 'Couche de consommation BI (Power BI) : dim_date. Limitée à la période couverte par les deux tables
+    de faits.'
+  columns:
+  - name: id_dim_date
+    description: Clé technique.
+    data_tests: *id001
+- name: gold_fact_pret
+  description: 'Couche de consommation BI (Power BI) : fact_pret.'
+  columns:
+  - name: id_dim_emprunteur
+    description: Clé vers gold_dim_emprunteur.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_emprunteur')
+          field: id_dim_emprunteur
+  - name: id_dim_type_pret
+    description: Clé vers gold_dim_type_pret.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_type_pret')
+          field: id_dim_type_pret
+  - name: id_dim_statut_pret
+    description: Clé vers gold_dim_statut_pret.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_statut_pret')
+          field: id_dim_statut_pret
+  - name: id_dim_periodicite_remboursement
+    description: Clé vers gold_dim_periodicite_remboursement.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_periodicite_remboursement')
+          field: id_dim_periodicite_remboursement
+  - name: id_dim_date
+    description: Clé vers gold_dim_date.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_date')
+          field: id_dim_date
+- name: gold_fact_remboursement
+  description: 'Couche de consommation BI (Power BI) : fact_remboursement.'
+  columns:
+  - name: id_dim_emprunteur
+    description: Clé vers gold_dim_emprunteur.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_emprunteur')
+          field: id_dim_emprunteur
+  - name: id_dim_type_pret
+    description: Clé vers gold_dim_type_pret.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_type_pret')
+          field: id_dim_type_pret
+  - name: id_dim_statut_pret
+    description: Clé vers gold_dim_statut_pret.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_statut_pret')
+          field: id_dim_statut_pret
+  - name: id_dim_periodicite_remboursement
+    description: Clé vers gold_dim_periodicite_remboursement.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_periodicite_remboursement')
+          field: id_dim_periodicite_remboursement
+  - name: id_dim_mode_remboursement
+    description: Clé vers gold_dim_mode_remboursement.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_mode_remboursement')
+          field: id_dim_mode_remboursement
+  - name: id_dim_date
+    description: Clé vers gold_dim_date.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('gold_dim_date')
+          field: id_dim_date
